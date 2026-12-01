@@ -15,6 +15,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class InsuranceCalculator
 {
+    /**
+     * @param list<string> $supportedCurrencies
+     */
     public function __construct(
         private InsurancePricingService $pricingService,
         private CurrencyRateProviderInterface $currencyRateProvider,

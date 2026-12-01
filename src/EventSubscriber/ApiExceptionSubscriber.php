@@ -114,6 +114,9 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         return null;
     }
 
+    /**
+     * @param list<array{field: string, message: string}> $details
+     */
     private function createErrorResponse(
         int $statusCode,
         string $code,

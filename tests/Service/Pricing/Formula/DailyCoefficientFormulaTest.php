@@ -24,6 +24,9 @@ final class DailyCoefficientFormulaTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{int, float, float}>
+     */
     public static function calculationProvider(): iterable
     {
         yield 'one day, EUR tariff' => [1, 0.6, 0.6];

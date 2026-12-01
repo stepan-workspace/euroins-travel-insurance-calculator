@@ -9,6 +9,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class InsuranceTariffProvider
 {
+    /**
+     * @param array<int|string, int|float|string> $tariffs
+     */
     public function __construct(
         #[Autowire('%insurance.tariffs%')]
         private array $tariffs,
