@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\ValueObject;
 
 use App\ValueObject\CurrencyCode;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class CurrencyCodeTest extends TestCase
@@ -26,7 +25,7 @@ final class CurrencyCodeTest extends TestCase
 
     public function testRejectsInvalidCurrencyCode(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         CurrencyCode::fromString('EURO');
     }

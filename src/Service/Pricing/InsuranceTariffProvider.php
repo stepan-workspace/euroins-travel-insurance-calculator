@@ -19,7 +19,7 @@ final readonly class InsuranceTariffProvider
     {
         $coefficient = $this->tariffs[$insuranceSum] ?? null;
 
-        if ($coefficient === null) {
+        if (null === $coefficient) {
             throw new UnsupportedInsuranceSum($insuranceSum);
         }
 

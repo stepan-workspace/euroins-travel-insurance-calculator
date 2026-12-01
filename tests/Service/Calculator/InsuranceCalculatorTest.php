@@ -26,7 +26,7 @@ final class InsuranceCalculatorTest extends TestCase
             ->expects(self::once())
             ->method('getRate')
             ->with(self::callback(
-                static fn (CurrencyCode $currency): bool => $currency->value === 'EUR',
+                static fn (CurrencyCode $currency): bool => 'EUR' === $currency->value,
             ))
             ->willReturn(90.1234);
 

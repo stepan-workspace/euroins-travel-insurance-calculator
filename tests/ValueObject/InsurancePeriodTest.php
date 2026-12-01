@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\ValueObject;
 
 use App\ValueObject\InsurancePeriod;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -36,7 +35,7 @@ final class InsurancePeriodTest extends TestCase
         string $startDate,
         string $endDate,
     ): void {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         InsurancePeriod::fromStrings($startDate, $endDate);
     }
