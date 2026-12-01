@@ -47,6 +47,8 @@ docker compose exec php composer install
 
 ## API
 
+Полная спецификация API в формате OpenAPI 3.1 доступна в файле [docs/openapi.yaml](docs/openapi.yaml).
+
 ### Расчёт стоимости страховки
 
 `POST /api/insurance/calculate`
@@ -117,6 +119,135 @@ https://www.cbr.ru/scripts/XML_daily.asp
 
 При расчёте учитывается номинал валюты: значение `Value` делится на `Nominal`.
 
+### Ручная проверка API
+
+Для ручной проверки API можно использовать `curl`. Перед выполнением запросов убедитесь, что контейнеры запущены:
+
+```bash
+docker compose up -d
+```
+
+Все запросы отправляются на адрес `http://localhost:8080/api/insurance/calculate`.
+
+#### 1. Успешный расчёт в EUR
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 30000,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-05",
+    "currency": "EUR"
+  }'
+```
+
+Ожидаемый HTTP-статус: `200 OK`.
+
+Расчёт стоимости в валюте:
+
+`0.6 × 5 = 3.0 EUR`
+
+#### 2. Успешный расчёт в USD
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 50000,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-10",
+    "currency": "USD"
+  }'
+```
+
+Ожидаемый HTTP-статус: `200 OK`.
+
+Расчёт стоимости в валюте:
+
+`0.8 × 10 = 8.0 USD`
+
+#### 3. Неподдерживаемая страховая сумма
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 100000,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-05",
+    "currency": "EUR"
+  }'
+```
+
+Ожидаемый HTTP-статус: `422 Unprocessable Entity`.
+
+#### 4. Неподдерживаемая валюта
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 30000,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-05",
+    "currency": "GBP"
+  }'
+```
+
+Ожидаемый HTTP-статус: `422 Unprocessable Entity`.
+
+#### 5. Некорректный период поездки
+
+Дата начала поездки позже даты окончания:
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 30000,
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-05",
+    "currency": "EUR"
+  }'
+```
+
+Ожидаемый HTTP-статус: `422 Unprocessable Entity`.
+
+#### 6. Некорректный формат даты
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "insuranceSum": 30000,
+    "startDate": "01-12-2026",
+    "endDate": "2026-12-05",
+    "currency": "EUR"
+  }'
+```
+
+Ожидаемый HTTP-статус: `422 Unprocessable Entity`.
+
+#### 7. Некорректный JSON
+
+```bash
+curl -i -X POST http://localhost:8080/api/insurance/calculate \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"insuranceSum": 30000,'
+```
+
+Ожидаемый HTTP-статус: `400 Bad Request`.
+
+Для успешных запросов курс валюты и стоимость в рублях зависят от актуального ответа ЦБ РФ. Для ошибочных запросов ожидается соответствующий HTTP-статус и JSON с описанием ошибки.
+
 ## Обработка ошибок
 
 API возвращает ошибки в формате JSON.
@@ -128,14 +259,19 @@ API возвращает ошибки в формате JSON.
 | 503 | Не удалось получить курс валюты |
 | 500 | Внутренняя ошибка сервера |
 
-Пример ответа с ошибкой:
+Пример ответа с ошибкой валидации:
 
 ```json
 {
   "error": {
     "code": "validation_failed",
-    "message": "Validation failed",
-    "details": []
+    "message": "Переданы некорректные данные.",
+    "details": [
+      {
+        "field": "startDate",
+        "message": "Дата начала поездки должна иметь формат YYYY-MM-DD."
+      }
+    ]
   }
 }
 ```

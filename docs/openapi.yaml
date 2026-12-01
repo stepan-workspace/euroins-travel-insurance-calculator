@@ -1,0 +1,278 @@
+openapi: 3.1.0
+
+info:
+  title: Travel Insurance Calculation API
+  version: 1.0.0
+  description: |
+    REST API для расчёта стоимости страхования выезжающих за рубеж (ВЗР).
+
+    Стоимость рассчитывается на основании страховой суммы,
+    продолжительности поездки и дневного тарифного коэффициента.
+    Для пересчёта стоимости в рубли используется актуальный курс валюты ЦБ РФ.
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Insurance
+    description: Расчёт стоимости страхования
+
+paths:
+  /api/insurance/calculate:
+    post:
+      tags:
+        - Insurance
+      summary: Рассчитать стоимость страховки
+      description: |
+        Рассчитывает стоимость страхования на основании страховой суммы,
+        периода поездки и валюты страхования.
+
+        Даты начала и окончания поездки включаются в расчёт.
+        Поездка продолжительностью один день допустима.
+      operationId: calculateInsurance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsuranceCalculationRequest'
+            example:
+              insuranceSum: 30000
+              startDate: '2026-12-01'
+              endDate: '2026-12-05'
+              currency: EUR
+      responses:
+        '200':
+          description: Стоимость страховки успешно рассчитана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceCalculationResponse'
+              example:
+                totalCost: 3.0
+                totalCostRub: 300.37
+                tripDays: 5
+                dailyCoefficient: 0.6
+                currencyRate: 100.1234
+                insuranceSum: 30000
+
+        '400':
+          description: Некорректный формат запроса или JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: request_error
+                  message: Некорректный запрос.
+
+        '404':
+          description: Endpoint не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '405':
+          description: Использован неподдерживаемый HTTP-метод
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '415':
+          description: Неподдерживаемый тип содержимого запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '422':
+          description: Ошибка валидации или неподдерживаемые параметры расчёта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validationError:
+                  summary: Ошибка валидации входных данных
+                  value:
+                    error:
+                      code: validation_failed
+                      message: Переданы некорректные данные.
+                      details:
+                        - field: startDate
+                          message: Дата начала поездки должна иметь формат YYYY-MM-DD.
+                unsupportedCurrency:
+                  summary: Неподдерживаемая валюта
+                  value:
+                    error:
+                      code: invalid_calculation_parameters
+                      message: 'Unsupported currency: GBP'
+                unsupportedInsuranceSum:
+                  summary: Неподдерживаемая страховая сумма
+                  value:
+                    error:
+                      code: invalid_calculation_parameters
+                      message: 'Unsupported insurance sum: 100000'
+
+        '503':
+          description: Не удалось получить актуальный курс валюты
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: currency_rate_unavailable
+                  message: Не удалось получить актуальный курс валюты.
+
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: internal_server_error
+                  message: Внутренняя ошибка сервера.
+
+components:
+  schemas:
+    InsuranceCalculationRequest:
+      type: object
+      required:
+        - insuranceSum
+        - startDate
+        - endDate
+        - currency
+      properties:
+        insuranceSum:
+          type: integer
+          description: Страховая сумма
+          enum:
+            - 30000
+            - 50000
+          examples:
+            - 30000
+
+        startDate:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Дата начала поездки включительно
+          examples:
+            - '2026-12-01'
+
+        endDate:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Дата окончания поездки включительно
+          examples:
+            - '2026-12-05'
+
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: Трёхбуквенный код поддерживаемой валюты
+          enum:
+            - EUR
+            - USD
+          examples:
+            - EUR
+
+    InsuranceCalculationResponse:
+      type: object
+      required:
+        - totalCost
+        - totalCostRub
+        - tripDays
+        - dailyCoefficient
+        - currencyRate
+        - insuranceSum
+      properties:
+        totalCost:
+          type: number
+          format: double
+          description: Стоимость страховки в выбранной валюте, округлённая до двух знаков
+          examples:
+            - 3.0
+
+        totalCostRub:
+          type: number
+          format: double
+          description: Стоимость страховки в рублях, округлённая до двух знаков
+          examples:
+            - 300.37
+
+        tripDays:
+          type: integer
+          minimum: 1
+          description: Количество дней поездки с учётом обеих дат
+          examples:
+            - 5
+
+        dailyCoefficient:
+          type: number
+          format: double
+          description: Дневной тарифный коэффициент
+          examples:
+            - 0.6
+
+        currencyRate:
+          type: number
+          format: double
+          description: Курс валюты ЦБ РФ, округлённый до четырёх знаков
+          examples:
+            - 100.1234
+
+        insuranceSum:
+          type: integer
+          description: Страховая сумма
+          examples:
+            - 30000
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              description: Машиночитаемый код ошибки
+              examples:
+                - validation_failed
+
+            message:
+              type: string
+              description: Описание ошибки
+              examples:
+                - Переданы некорректные данные.
+
+            details:
+              type: array
+              description: Дополнительные сведения об ошибках валидации
+              items:
+                type: object
+                required:
+                  - field
+                  - message
+                properties:
+                  field:
+                    type: string
+                    examples:
+                      - startDate
+                  message:
+                    type: string
+                    examples:
+                      - Некорректная дата.
