@@ -995,13 +995,13 @@
                         "$ref": "#/$defs/nodes/serializer"
                     },
                     "property_access": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/property_access"
                     },
                     "type_info": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/type_info"
                     },
                     "property_info": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/property_info"
                     },
                     "cache": {
                         "$ref": "#/$defs/nodes/cache"
@@ -2162,6 +2162,89 @@
                     "scoped_clients": []
                 }
             },
+            "property_access": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "magic_call": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false
+                            },
+                            "magic_get": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "magic_set": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "throw_exception_on_invalid_index": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false
+                            },
+                            "throw_exception_on_invalid_property_path": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "wildcard_reads": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Enables reading every element of a collection through a \"[*]\" wildcard."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "magic_call": false,
+                    "magic_get": true,
+                    "magic_set": true,
+                    "throw_exception_on_invalid_index": false,
+                    "throw_exception_on_invalid_property_path": true,
+                    "wildcard_reads": false
+                },
+                "description": "Property access configuration"
+            },
+            "property_info": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "with_constructor_extractor": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Registers the constructor extractor."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "with_constructor_extractor": true
+                },
+                "description": "Property info configuration"
+            },
             "router": {
                 "anyOf": [
                     {
@@ -2325,6 +2408,41 @@
                     },
                     "default_context": [],
                     "named_serializers": []
+                }
+            },
+            "type_info": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "aliases": {
+                                "$ref": "#/$defs/types/object_null",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "description": "Additional type aliases to be used during type context creation."
+                            }
+                        },
+                        "patternProperties": {
+                            "^alias$": {
+                                "$ref": "#/$defs/types/variable"
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "aliases": []
                 }
             },
             "validation": {
@@ -2526,11 +2644,20 @@
         "http_client": {
             "$ref": "#/$defs/nodes/http_client"
         },
+        "property_access": {
+            "$ref": "#/$defs/nodes/property_access"
+        },
+        "property_info": {
+            "$ref": "#/$defs/nodes/property_info"
+        },
         "router": {
             "$ref": "#/$defs/nodes/router"
         },
         "serializer": {
             "$ref": "#/$defs/nodes/serializer"
+        },
+        "type_info": {
+            "$ref": "#/$defs/nodes/type_info"
         },
         "validation": {
             "$ref": "#/$defs/nodes/validation"
@@ -2549,11 +2676,20 @@
                 "http_client": {
                     "$ref": "#/$defs/nodes/http_client"
                 },
+                "property_access": {
+                    "$ref": "#/$defs/nodes/property_access"
+                },
+                "property_info": {
+                    "$ref": "#/$defs/nodes/property_info"
+                },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
                 },
                 "serializer": {
                     "$ref": "#/$defs/nodes/serializer"
+                },
+                "type_info": {
+                    "$ref": "#/$defs/nodes/type_info"
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"

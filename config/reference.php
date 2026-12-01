@@ -206,6 +206,23 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: list<scalar|Param|null>,
  *     }>,
  * }
+ * @psalm-type TypeInfoConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     aliases?: array<string, scalar|Param|null>,
+ * }
+ * @psalm-type PropertyAccessConfig = bool|array{ // Property access configuration
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     magic_call?: bool|Param, // Resolved at compile time // Default: false
+ *     magic_get?: bool|Param, // Resolved at compile time // Default: true
+ *     magic_set?: bool|Param, // Resolved at compile time // Default: true
+ *     throw_exception_on_invalid_index?: bool|Param, // Resolved at compile time // Default: false
+ *     throw_exception_on_invalid_property_path?: bool|Param, // Resolved at compile time // Default: true
+ *     wildcard_reads?: bool|Param, // Enables reading every element of a collection through a "[*]" wildcard. // Default: false
+ * }
+ * @psalm-type PropertyInfoConfig = bool|array{ // Property info configuration
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     with_constructor_extractor?: bool|Param, // Registers the constructor extractor. // Resolved at compile time // Default: true
+ * }
  * @psalm-type HttpClientConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     max_host_connections?: int|Param, // The maximum number of connections to a single host.
@@ -400,9 +417,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     translator?: mixed,
  *     validation?: ValidationConfig,
  *     serializer?: SerializerConfig,
- *     property_access?: mixed,
- *     type_info?: mixed,
- *     property_info?: mixed,
+ *     property_access?: PropertyAccessConfig,
+ *     type_info?: TypeInfoConfig,
+ *     property_info?: PropertyInfoConfig,
  *     cache?: CacheConfig,
  *     web_link?: mixed,
  *     lock?: mixed,
@@ -470,6 +487,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: CacheConfig,
  *     serializer?: SerializerConfig,
  *     validation?: ValidationConfig,
+ *     type_info?: TypeInfoConfig,
+ *     property_access?: PropertyAccessConfig,
+ *     property_info?: PropertyInfoConfig,
  *     http_client?: HttpClientConfig,
  *     framework?: FrameworkConfig,
  *     "when@dev"?: array{
@@ -480,6 +500,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         type_info?: TypeInfoConfig,
+ *         property_access?: PropertyAccessConfig,
+ *         property_info?: PropertyInfoConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *     },
@@ -491,6 +514,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         type_info?: TypeInfoConfig,
+ *         property_access?: PropertyAccessConfig,
+ *         property_info?: PropertyInfoConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *     },
@@ -502,6 +528,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         type_info?: TypeInfoConfig,
+ *         property_access?: PropertyAccessConfig,
+ *         property_info?: PropertyInfoConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *     },
