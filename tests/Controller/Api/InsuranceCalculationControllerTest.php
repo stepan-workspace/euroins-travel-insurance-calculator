@@ -187,4 +187,109 @@ final class InsuranceCalculationControllerTest extends WebTestCase
             $response['error']['code'],
         );
     }
+
+    public function testReturnsErrorForUnsupportedInsuranceSum(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/insurance/calculate', [
+            'insuranceSum' => 100000,
+            'startDate' => '2026-12-01',
+            'endDate' => '2026-12-05',
+            'currency' => 'EUR',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+
+        $response = json_decode(
+            $client->getResponse()->getContent(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        self::assertSame(
+            'invalid_calculation_parameters',
+            $response['error']['code'],
+        );
+    }
+
+    public function testReturnsErrorWhenStartDateIsLaterThanEndDate(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/insurance/calculate', [
+            'insuranceSum' => 30000,
+            'startDate' => '2026-12-10',
+            'endDate' => '2026-12-05',
+            'currency' => 'EUR',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+
+        $response = json_decode(
+            $client->getResponse()->getContent(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        self::assertSame(
+            'invalid_calculation_parameters',
+            $response['error']['code'],
+        );
+    }
+
+    public function testReturnsErrorForInvalidCalendarDate(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/insurance/calculate', [
+            'insuranceSum' => 30000,
+            'startDate' => '2026-02-30',
+            'endDate' => '2026-03-05',
+            'currency' => 'EUR',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+
+        $response = json_decode(
+            $client->getResponse()->getContent(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        self::assertSame(
+            'invalid_calculation_parameters',
+            $response['error']['code'],
+        );
+    }
+
+    public function testReturnsUnprocessableContentWhenRequiredFieldIsMissing(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/insurance/calculate', [
+            'startDate' => '2026-12-01',
+            'endDate' => '2026-12-05',
+            'currency' => 'EUR',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testReturnsUnprocessableContentWhenFieldHasInvalidType(): void
+    {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', '/api/insurance/calculate', [
+            'insuranceSum' => 'not-a-number',
+            'startDate' => '2026-12-01',
+            'endDate' => '2026-12-05',
+            'currency' => 'EUR',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+    }
 }
