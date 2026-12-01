@@ -8,6 +8,7 @@ use App\Exception\CurrencyRateUnavailable;
 use App\Service\Currency\CbrCurrencyRateProvider;
 use App\ValueObject\CurrencyCode;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -85,6 +86,82 @@ final class CbrCurrencyRateProviderTest extends TestCase
                     <Value>98,7654</Value>
                 </Valute>
             </ValCurs>
+            XML;
+
+        $provider = $this->createProvider($xml);
+
+        $this->expectException(CurrencyRateUnavailable::class);
+
+        $provider->getRate(CurrencyCode::fromString('EUR'));
+    }
+
+    public function testThrowsExceptionWhenTransportFails(): void
+    {
+        $httpClient = new MockHttpClient(
+            static function (): never {
+                throw new TransportException('Connection failed.');
+            },
+        );
+
+        $provider = new CbrCurrencyRateProvider($httpClient);
+
+        $this->expectException(CurrencyRateUnavailable::class);
+
+        $provider->getRate(CurrencyCode::fromString('EUR'));
+    }
+
+    public function testThrowsExceptionWhenCurrencyValueIsInvalid(): void
+    {
+        $xml = <<<'XML'
+            <?xml version="1.0" encoding="windows-1251"?>
+            <ValCurs Date="01.12.2026">
+                <Valute ID="R01239">
+                    <CharCode>EUR</CharCode>
+                    <Nominal>1</Nominal>
+                    <Name>Евро</Name>
+                    <Value>invalid</Value>
+                </Valute>
+            </ValCurs>
+            XML;
+
+        $provider = $this->createProvider($xml);
+
+        $this->expectException(CurrencyRateUnavailable::class);
+
+        $provider->getRate(CurrencyCode::fromString('EUR'));
+    }
+
+    public function testThrowsExceptionWhenNominalIsMissing(): void
+    {
+        $xml = <<<'XML'
+            <?xml version="1.0" encoding="windows-1251"?>
+            <ValCurs Date="01.12.2026">
+                <Valute ID="R01239">
+                    <CharCode>EUR</CharCode>
+                    <Name>Евро</Name>
+                    <Value>98,7654</Value>
+                </Valute>
+            </ValCurs>
+            XML;
+
+        $provider = $this->createProvider($xml);
+
+        $this->expectException(CurrencyRateUnavailable::class);
+
+        $provider->getRate(CurrencyCode::fromString('EUR'));
+    }
+
+    public function testThrowsExceptionWhenXmlHasUnexpectedRootElement(): void
+    {
+        $xml = <<<'XML'
+            <?xml version="1.0" encoding="windows-1251"?>
+            <Currencies>
+                <Valute>
+                    <CharCode>EUR</CharCode>
+                    <Nominal>1</Nominal>
+                    <Value>98,7654</Value>
+                </Valute>
+            </Currencies>
             XML;
 
         $provider = $this->createProvider($xml);
