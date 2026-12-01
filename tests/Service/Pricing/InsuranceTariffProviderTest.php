@@ -39,6 +39,9 @@ final class InsuranceTariffProviderTest extends TestCase
         $provider->getDailyCoefficient(100000);
     }
 
+    /**
+     * @return iterable<string, array{int, float}>
+     */
     public static function supportedTariffsProvider(): iterable
     {
         yield '30 000' => [30000, 0.6];

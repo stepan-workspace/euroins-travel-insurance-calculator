@@ -40,6 +40,9 @@ final class InsurancePeriodTest extends TestCase
         InsurancePeriod::fromStrings($startDate, $endDate);
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
     public static function invalidDatesProvider(): iterable
     {
         yield 'impossible date' => ['2026-02-30', '2026-03-01'];
