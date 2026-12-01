@@ -25,18 +25,13 @@ final readonly class CbrCurrencyRateProvider implements CurrencyRateProviderInte
 
             $statusCode = $response->getStatusCode();
 
-            if ($statusCode !== 200) {
-                throw new CurrencyRateUnavailable(
-                    sprintf('ЦБ РФ вернул HTTP-статус %d.', $statusCode),
-                );
+            if (200 !== $statusCode) {
+                throw new CurrencyRateUnavailable(sprintf('ЦБ РФ вернул HTTP-статус %d.', $statusCode));
             }
 
             $xml = $response->getContent(false);
         } catch (TransportExceptionInterface $exception) {
-            throw new CurrencyRateUnavailable(
-                'Не удалось получить курсы валют от ЦБ РФ.',
-                $exception,
-            );
+            throw new CurrencyRateUnavailable('Не удалось получить курсы валют от ЦБ РФ.', $exception);
         }
 
         $document = $this->parseXml($xml);
@@ -53,9 +48,7 @@ final readonly class CbrCurrencyRateProvider implements CurrencyRateProviderInte
             );
         }
 
-        throw new CurrencyRateUnavailable(
-            sprintf('Курс валюты %s отсутствует в ответе ЦБ РФ.', $currency->value),
-        );
+        throw new CurrencyRateUnavailable(sprintf('Курс валюты %s отсутствует в ответе ЦБ РФ.', $currency->value));
     }
 
     private function parseXml(string $xml): \SimpleXMLElement
@@ -69,10 +62,8 @@ final readonly class CbrCurrencyRateProvider implements CurrencyRateProviderInte
                 LIBXML_NONET | LIBXML_NOBLANKS,
             );
 
-            if ($document === false || $document->getName() !== 'ValCurs') {
-                throw new CurrencyRateUnavailable(
-                    'ЦБ РФ вернул некорректный XML с курсами валют.',
-                );
+            if (false === $document || 'ValCurs' !== $document->getName()) {
+                throw new CurrencyRateUnavailable('ЦБ РФ вернул некорректный XML с курсами валют.');
             }
 
             return $document;
@@ -94,14 +85,12 @@ final readonly class CbrCurrencyRateProvider implements CurrencyRateProviderInte
         );
 
         if (
-            $nominalValue === false
+            false === $nominalValue
             || $nominalValue <= 0
-            || $rateValue === false
+            || false === $rateValue
             || $rateValue <= 0
         ) {
-            throw new CurrencyRateUnavailable(
-                sprintf('ЦБ РФ вернул некорректный курс валюты %s.', $currency->value),
-            );
+            throw new CurrencyRateUnavailable(sprintf('ЦБ РФ вернул некорректный курс валюты %s.', $currency->value));
         }
 
         return round($rateValue / $nominalValue, 4);
