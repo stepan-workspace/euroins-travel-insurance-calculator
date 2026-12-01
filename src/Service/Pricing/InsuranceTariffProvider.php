@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Pricing;
+
+use App\Exception\UnsupportedInsuranceSum;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+final readonly class InsuranceTariffProvider
+{
+    public function __construct(
+        #[Autowire('%insurance.tariffs%')]
+        private array $tariffs,
+    ) {
+    }
+
+    public function getDailyCoefficient(int $insuranceSum): float
+    {
+        $coefficient = $this->tariffs[$insuranceSum] ?? null;
+
+        if ($coefficient === null) {
+            throw new UnsupportedInsuranceSum($insuranceSum);
+        }
+
+        return (float) $coefficient;
+    }
+}
